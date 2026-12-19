@@ -31,7 +31,7 @@ Around the loop, cron watchdogs keep it honest. Silence, crash stalls, slot pres
 Read from each profile's `model.default` and `model.provider` at build time, as categories:
 
 - **Free tier.** The developer and the production grading worker run on model ids that carry `free` in the name.
-- **Paid or subscription-backed.** The design lead runs on Claude Sonnet through Anthropic, within weekly ceilings the user sets. The reviewer runs on GPT-6.3 through Codex, and the assistant on Claude Opus.
+- **Paid or subscription-backed.** The design lead runs on Claude Sonnet through Anthropic, within weekly ceilings I set. The reviewer runs on GPT-6.3 through Codex, and the assistant on Claude Opus.
 - **Standard tier, unpriced by the config.** The pipeline profiles on `beam-contributor` are neither marked free nor listed above; the config carries no price for them.
 
 A lane switch can move the developer to Codex for one card. The routing keeps the production loop off the paid models and gives the design work the stronger model.
