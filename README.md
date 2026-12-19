@@ -8,7 +8,7 @@ This repository is a case study of the engineering loop I run, and it ships what
 
 The loop is a board of cards. A design lead turns a request into a card with a cause, a design and a readiness criterion. A developer profile claims the card and works in its own git worktree on its own branch. A reviewer profile, with its own context, reads the branch head and either approves or sends the card back. The operator - the profile that owns production - deploys with gates, a canary and automatic rollback, and I approve the gates that touch production. I designed the loop, specified its contracts, and operate it.
 
-The pipeline the loop serves is a job-search system: n8n sourcing into PostgreSQL, a grading board, a wiki, and application packages. I have been building agent infrastructure since April 2026 and running this review board since 2026-09-21. Stack: Hermes Agent, n8n, PostgreSQL 16, rootless Podman, systemd.
+The pipeline the loop serves is a job-search system: n8n sourcing into PostgreSQL, a grading board, a wiki, and application packages. I have built agent systems since August 2025, first for clients as a Forward Deployed Engineer (see Author below). The job-search pipeline is my own project, started in April 2026, and this review board has run since 2026-09-21. Stack: Hermes Agent, n8n, PostgreSQL 16, rootless Podman, systemd.
 
 ## The loop, one diagram
 
