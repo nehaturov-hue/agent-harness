@@ -1,0 +1,315 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://jobseek.local/contracts/role-grade@2",
+  "title": "Versioned persisted role grade with opportunity value (role_grades.grade)",
+  "description": "Structural contract for role-grade@2. It preserves the role-grade@1 fit fields and adds an explicitly versioned, provenance-bound opportunity-value assessment. JSON Schema checks shape, types, enums, required fields, and closed objects. Cross-field domain rules (revision matching, comparable pay, baseline/target separation, and evidence required for positive claims) are enforced by the companion domain validator and are not presented as JSON Schema validation.",
+  "x-contract-id": "role-grade",
+  "x-contract-version": 2,
+  "x-owner": "LIB-001",
+  "x-boundary": "explicit role-grade@2 dispatch for contract conformance; downstream prewrite enforcement belongs to ROLEVALUE-2",
+  "x-rule-id": "role_grade_v2.document",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "entity_id", "viability", "blocker", "strategy_note", "salary_min", "salary_max",
+    "salary_period", "activity_type", "commute_check", "gaps", "rule_trace",
+    "ruleset_version", "contract_version", "baseline_revision", "jd_revision",
+    "policy_revision", "baseline_pay", "salary_target", "opportunity_value"
+  ],
+  "properties": {
+    "entity_id": {
+      "type": "string", "pattern": "^role:[0-9a-f]{16}$",
+      "x-rule-id": "role_grade_v2.entity_id",
+      "description": "Must reference an admitted role entity; the role_grades foreign key enforces existence."
+    },
+    "slug": {"type": "string", "x-rule-id": "role_grade_v2.slug"},
+    "viability": {
+      "enum": ["viable", "stretch", "long-shot", "blocked"],
+      "x-rule-id": "role_grade_v2.viability",
+      "description": "Fit against the job description only. It is not an opportunity-value verdict."
+    },
+    "disposition": {
+      "enum": ["viable", "stretch", "not_viable"],
+      "x-rule-id": "role_grade_v2.disposition",
+      "description": "Finalizer-owned outcome after structured requirement caps."
+    },
+    "blocker": {
+      "enum": [
+        "", "language_dutch", "domain_mismatch", "commute_exceeded", "credential_gate",
+        "experience_wall", "education_requirement", "seniority_mismatch", "schedule_mismatch",
+        "language_other", "unpaid_volunteer", "no_open_vacancy", "security_clearance",
+        "data_quality", "multi_blocker"
+      ],
+      "x-rule-id": "role_grade_v2.blocker",
+      "description": "Canonical blocker token; empty string when the role is not blocked."
+    },
+    "strategy_note": {"type": "string", "x-rule-id": "role_grade_v2.strategy_note"},
+    "salary_min": {
+      "type": "number", "minimum": 0,
+      "x-rule-id": "role_grade_v2.salary_min",
+      "description": "Advertised role salary minimum, retained for role-grade@1 compatibility; never the candidate's baseline pay."
+    },
+    "salary_max": {
+      "type": "number", "minimum": 0,
+      "x-rule-id": "role_grade_v2.salary_max",
+      "description": "Advertised role salary maximum, retained for role-grade@1 compatibility; never the candidate's baseline pay."
+    },
+    "salary_period": {
+      "enum": ["hourly", "daily", "weekly", "four_weekly", "monthly", "annual", "per_project", "unpaid", "unknown"],
+      "x-rule-id": "role_grade_v2.salary_period"
+    },
+    "activity_type": {
+      "enum": [
+        "development", "systems", "operations", "physical_labor", "customer_facing",
+        "coordination", "analytical", "clinical", "creative", "education", "other"
+      ],
+      "x-rule-id": "role_grade_v2.activity_type"
+    },
+    "commute_check": {
+      "enum": ["pass", "stretch", "fail", "unknown"],
+      "x-rule-id": "role_grade_v2.commute_check"
+    },
+    "commute": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["value", "band", "grading_policy_revision"],
+      "x-rule-id": "role_grade_v2.commute",
+      "description": "Finalizer-owned projection of the canonical resolver. Any worker-supplied value is overwritten before persistence.",
+      "properties": {
+        "value": {"enum": ["pass", "fail", "unknown"], "x-rule-id": "role_grade_v2.commute.value"},
+        "band": {"enum": ["le_60", "gt_60_le_120", "gt_120", null], "x-rule-id": "role_grade_v2.commute.band"},
+        "grading_policy_revision": {"type": ["string", "null"], "x-rule-id": "role_grade_v2.commute.grading_policy_revision"}
+      }
+    },
+    "evidence": {
+      "type": "object",
+      "additionalProperties": true,
+      "x-rule-id": "role_grade_v2.evidence",
+      "description": "Finalizer persistence evidence. Only the resolver receipt and independently derived blocker components are included in the stored v2 projection.",
+      "properties": {
+        "commute_resolution": {
+          "type": "object",
+          "additionalProperties": true,
+          "x-rule-id": "role_grade_v2.evidence.commute_resolution",
+          "properties": {
+            "value": {"enum": ["pass", "fail", "unknown"], "x-rule-id": "role_grade_v2.evidence.commute_resolution.value"},
+            "band": {"enum": ["le_60", "gt_60_le_120", "gt_120", null], "x-rule-id": "role_grade_v2.evidence.commute_resolution.band"},
+            "grading_policy_revision": {"type": ["string", "null"], "x-rule-id": "role_grade_v2.evidence.commute_resolution.grading_policy_revision"},
+            "door_to_door_minutes": {"type": ["number", "null"], "minimum": 0, "x-rule-id": "role_grade_v2.evidence.commute_resolution.door_to_door_minutes"},
+            "commute_minutes": {"type": ["number", "null"], "minimum": 0, "x-rule-id": "role_grade_v2.evidence.commute_resolution.commute_minutes"},
+            "reason_code": {"type": "string", "x-rule-id": "role_grade_v2.evidence.commute_resolution.reason_code"},
+            "tier": {"type": "string", "x-rule-id": "role_grade_v2.evidence.commute_resolution.tier"}
+          }
+        },
+        "deterministic_failed_checks": {
+          "type": "array",
+          "x-rule-id": "role_grade_v2.evidence.deterministic_failed_checks",
+          "items": {"enum": ["language_dutch", "domain_mismatch", "commute_exceeded", "credential_gate", "experience_wall", "education_requirement", "seniority_mismatch", "schedule_mismatch", "language_other", "unpaid_volunteer", "no_open_vacancy", "security_clearance", "data_quality"], "x-rule-id": "role_grade_v2.evidence.deterministic_failed_checks.item"}
+        },
+        "blocker_precedence": {
+          "type": "array",
+          "x-rule-id": "role_grade_v2.evidence.blocker_precedence",
+          "items": {"enum": ["language_dutch", "domain_mismatch", "commute_exceeded", "credential_gate", "experience_wall", "education_requirement", "seniority_mismatch", "schedule_mismatch", "language_other", "unpaid_volunteer", "no_open_vacancy", "security_clearance", "data_quality"], "x-rule-id": "role_grade_v2.evidence.blocker_precedence.item"}
+        }
+      }
+    },
+    "gaps": {"type": "array", "items": {"type": "string"}, "x-rule-id": "role_grade_v2.gaps"},
+    "strengths": {"type": "array", "items": {"type": "string"}, "x-rule-id": "role_grade_v2.strengths"},
+    "wiki_citations": {"type": "array", "items": {"type": "string"}, "x-rule-id": "role_grade_v2.wiki_citations"},
+    "wiki_gaps": {"type": "array", "items": {"type": "string"}, "x-rule-id": "role_grade_v2.wiki_gaps"},
+    "role_family": {"type": "string", "x-rule-id": "role_grade_v2.role_family"},
+    "language_gate": {
+      "enum": ["pass", "stretch", "block", "language_other", "unknown"],
+      "x-rule-id": "role_grade_v2.language_gate"
+    },
+    "rule_trace": {
+      "type": "array", "minItems": 1, "items": {"type": "string"},
+      "x-rule-id": "role_grade_v2.rule_trace",
+      "description": "Ordered machine-readable decision path inherited from role-grade@1."
+    },
+    "requirements": {
+      "type": "array",
+      "minItems": 1,
+      "items": {"$ref": "#/$defs/requirement"},
+      "x-rule-id": "role_grade_v2.requirements",
+      "description": "Exact structured extraction of every JD requirement. New finalizer writes require this field; legacy rows without it replay as unknown."
+    },
+    "ruleset_version": {"type": "string", "minLength": 1, "x-rule-id": "role_grade_v2.ruleset_version"},
+    "contract_version": {
+      "const": 2,
+      "x-rule-id": "role_grade_v2.contract_version",
+      "description": "Payload-level version marker; dispatch must still be explicit as role-grade@2."
+    },
+    "baseline_revision": {
+      "type": "string", "minLength": 1,
+      "x-rule-id": "role_grade_v2.baseline_revision",
+      "description": "Revision of the observed current-work baseline and candidate expectation snapshot."
+    },
+    "jd_revision": {
+      "type": "string", "minLength": 1,
+      "x-rule-id": "role_grade_v2.jd_revision",
+      "description": "Revision of the job-description/offer snapshot used for the assessment."
+    },
+    "policy_revision": {
+      "type": "string", "minLength": 1,
+      "x-rule-id": "role_grade_v2.policy_revision",
+      "description": "Revision of the grading/comparison policy and supporting reference snapshot."
+    },
+    "baseline_pay": {
+      "type": "object", "additionalProperties": false,
+      "required": ["amount_status", "gross_monthly_run_rate", "hours", "variable_premiums", "guarantee_status", "evidence"],
+      "x-rule-id": "role_grade_v2.baseline_pay",
+      "description": "Observed gross calendar-month run rate with hours and variable premiums. It is not a guaranteed contractual floor.",
+      "properties": {
+        "amount_status": {"enum": ["observed", "unknown"], "x-rule-id": "role_grade_v2.baseline_pay.amount_status"},
+        "gross_monthly_run_rate": {
+          "type": "object", "additionalProperties": false,
+          "required": ["amount", "currency", "calendar_month"],
+          "x-rule-id": "role_grade_v2.baseline_pay.gross_monthly_run_rate",
+          "properties": {
+            "amount": {"type": ["number", "null"], "minimum": 0, "x-rule-id": "role_grade_v2.baseline_pay.amount"},
+            "currency": {"type": ["string", "null"], "pattern": "^[A-Z]{3}$", "x-rule-id": "role_grade_v2.baseline_pay.currency"},
+            "calendar_month": {"type": ["string", "null"], "pattern": "^[0-9]{4}-[0-9]{2}$", "x-rule-id": "role_grade_v2.baseline_pay.calendar_month"}
+          }
+        },
+        "hours": {
+          "type": "object", "additionalProperties": false,
+          "required": ["status", "hours_per_week"],
+          "x-rule-id": "role_grade_v2.baseline_pay.hours",
+          "properties": {
+            "status": {"enum": ["observed", "unknown"], "x-rule-id": "role_grade_v2.baseline_pay.hours.status"},
+            "hours_per_week": {"type": ["number", "null"], "minimum": 0, "x-rule-id": "role_grade_v2.baseline_pay.hours.hours_per_week"}
+          }
+        },
+        "variable_premiums": {
+          "type": "array", "x-rule-id": "role_grade_v2.baseline_pay.variable_premiums",
+          "items": {
+            "type": "object", "additionalProperties": false,
+            "required": ["name", "status", "amount", "currency", "period", "evidence"],
+            "properties": {
+              "name": {"type": "string", "minLength": 1, "x-rule-id": "role_grade_v2.baseline_pay.premium.name"},
+              "status": {"enum": ["observed", "unknown"], "x-rule-id": "role_grade_v2.baseline_pay.premium.status"},
+              "amount": {"type": ["number", "null"], "minimum": 0, "x-rule-id": "role_grade_v2.baseline_pay.premium.amount"},
+              "currency": {"type": ["string", "null"], "pattern": "^[A-Z]{3}$", "x-rule-id": "role_grade_v2.baseline_pay.premium.currency"},
+              "period": {"enum": ["hourly", "daily", "weekly", "four_weekly", "monthly", "annual", "unknown"], "x-rule-id": "role_grade_v2.baseline_pay.premium.period"},
+              "evidence": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/evidence_ref"}, "x-rule-id": "role_grade_v2.baseline_pay.premium.evidence"}
+            },
+            "x-rule-id": "role_grade_v2.baseline_pay.premium"
+          }
+        },
+        "guarantee_status": {
+          "const": "observed_run_rate_not_guaranteed_floor",
+          "x-rule-id": "role_grade_v2.baseline_pay.guarantee_status",
+          "description": "The observed run rate must never be represented as a guaranteed contractual floor."
+        },
+        "evidence": {
+          "type": "array", "minItems": 1, "items": {"$ref": "#/$defs/evidence_ref"},
+          "x-rule-id": "role_grade_v2.baseline_pay.evidence"
+        }
+      }
+    },
+    "salary_target": {
+      "type": "object", "additionalProperties": false,
+      "required": ["status", "amount", "currency", "period", "is_baseline_evidence", "evidence"],
+      "x-rule-id": "role_grade_v2.salary_target",
+      "description": "Candidate expectation, not observed current pay and never baseline evidence.",
+      "properties": {
+        "status": {"enum": ["stated", "unknown"], "x-rule-id": "role_grade_v2.salary_target.status"},
+        "amount": {"type": ["number", "null"], "minimum": 0, "x-rule-id": "role_grade_v2.salary_target.amount"},
+        "currency": {"type": ["string", "null"], "pattern": "^[A-Z]{3}$", "x-rule-id": "role_grade_v2.salary_target.currency"},
+        "period": {"enum": ["hourly", "daily", "weekly", "four_weekly", "monthly", "annual", "per_project", "unknown"], "x-rule-id": "role_grade_v2.salary_target.period"},
+        "is_baseline_evidence": {"const": false, "x-rule-id": "role_grade_v2.salary_target.is_baseline_evidence"},
+        "evidence": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/evidence_ref"}, "x-rule-id": "role_grade_v2.salary_target.evidence"}
+      }
+    },
+    "opportunity_value": {
+      "type": "object", "additionalProperties": false,
+      "required": ["verdict", "pay", "physical_load", "growth", "uncertainty", "rationale"],
+      "x-rule-id": "role_grade_v2.opportunity_value",
+      "description": "Value relative to the observed baseline. It is independent from viability/fit.",
+      "properties": {
+        "verdict": {"enum": ["upgrade", "strategic_upside", "lateral", "worse", "unknown"], "x-rule-id": "role_grade_v2.opportunity_value.verdict"},
+        "pay": {
+          "type": "object", "additionalProperties": false,
+          "required": ["comparison", "comparison_basis", "evidence", "uncertainty", "rationale"],
+          "x-rule-id": "role_grade_v2.opportunity_value.pay",
+          "properties": {
+            "comparison": {"enum": ["better", "same", "worse", "unknown"], "x-rule-id": "role_grade_v2.opportunity_value.pay.comparison"},
+            "comparison_basis": {
+              "type": "object", "additionalProperties": false,
+              "required": ["baseline_period", "offer_period", "baseline_hours_per_week", "offer_hours_per_week", "hours_comparable", "variable_premiums_compared"],
+              "x-rule-id": "role_grade_v2.opportunity_value.pay.comparison_basis",
+              "properties": {
+                "baseline_period": {"const": "calendar_month", "x-rule-id": "role_grade_v2.opportunity_value.pay.baseline_period"},
+                "offer_period": {"enum": ["calendar_month", "unknown"], "x-rule-id": "role_grade_v2.opportunity_value.pay.offer_period"},
+                "baseline_hours_per_week": {"type": ["number", "null"], "minimum": 0, "x-rule-id": "role_grade_v2.opportunity_value.pay.baseline_hours_per_week"},
+                "offer_hours_per_week": {"type": ["number", "null"], "minimum": 0, "x-rule-id": "role_grade_v2.opportunity_value.pay.offer_hours_per_week"},
+                "hours_comparable": {"type": "boolean", "x-rule-id": "role_grade_v2.opportunity_value.pay.hours_comparable"},
+                "variable_premiums_compared": {"type": "boolean", "x-rule-id": "role_grade_v2.opportunity_value.pay.variable_premiums_compared"}
+              }
+            },
+            "evidence": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/evidence_ref"}, "x-rule-id": "role_grade_v2.opportunity_value.pay.evidence"},
+            "uncertainty": {"enum": ["low", "medium", "high", "unknown"], "x-rule-id": "role_grade_v2.opportunity_value.pay.uncertainty"},
+            "rationale": {"type": "string", "minLength": 1, "x-rule-id": "role_grade_v2.opportunity_value.pay.rationale"}
+          }
+        },
+        "physical_load": {
+          "type": "object", "additionalProperties": false,
+          "required": ["comparison", "evidence", "uncertainty", "rationale"],
+          "x-rule-id": "role_grade_v2.opportunity_value.physical_load",
+          "properties": {
+            "comparison": {"enum": ["better", "same", "worse", "unknown"], "x-rule-id": "role_grade_v2.opportunity_value.physical_load.comparison"},
+            "evidence": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/evidence_ref"}, "x-rule-id": "role_grade_v2.opportunity_value.physical_load.evidence"},
+            "uncertainty": {"enum": ["low", "medium", "high", "unknown"], "x-rule-id": "role_grade_v2.opportunity_value.physical_load.uncertainty"},
+            "rationale": {"type": "string", "minLength": 1, "x-rule-id": "role_grade_v2.opportunity_value.physical_load.rationale"}
+          }
+        },
+        "growth": {
+          "type": "object", "additionalProperties": false,
+          "required": ["comparison", "evidence", "uncertainty", "rationale"],
+          "x-rule-id": "role_grade_v2.opportunity_value.growth",
+          "properties": {
+            "comparison": {"enum": ["better", "same", "worse", "unknown"], "x-rule-id": "role_grade_v2.opportunity_value.growth.comparison"},
+            "evidence": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/evidence_ref"}, "x-rule-id": "role_grade_v2.opportunity_value.growth.evidence"},
+            "uncertainty": {"enum": ["low", "medium", "high", "unknown"], "x-rule-id": "role_grade_v2.opportunity_value.growth.uncertainty"},
+            "rationale": {"type": "string", "minLength": 1, "x-rule-id": "role_grade_v2.opportunity_value.growth.rationale"}
+          }
+        },
+        "uncertainty": {"enum": ["low", "medium", "high", "unknown"], "x-rule-id": "role_grade_v2.opportunity_value.uncertainty"},
+        "rationale": {"type": "string", "minLength": 1, "x-rule-id": "role_grade_v2.opportunity_value.rationale"}
+      }
+    }
+  },
+  "$defs": {
+    "evidence_ref": {
+      "type": "object", "additionalProperties": false,
+      "required": ["source_kind", "revision_scope", "revision", "locator"],
+      "x-rule-id": "role_grade_v2.evidence_ref",
+      "properties": {
+        "source_kind": {
+          "enum": ["baseline_pay", "job_description", "offer", "salary_target", "policy", "physical_load", "growth"],
+          "x-rule-id": "role_grade_v2.evidence_ref.source_kind"
+        },
+        "revision_scope": {"enum": ["baseline", "jd", "policy"], "x-rule-id": "role_grade_v2.evidence_ref.revision_scope"},
+        "revision": {"type": "string", "minLength": 1, "x-rule-id": "role_grade_v2.evidence_ref.revision"},
+        "locator": {"type": "string", "minLength": 1, "x-rule-id": "role_grade_v2.evidence_ref.locator"},
+        "quote": {"type": "string", "minLength": 1, "x-rule-id": "role_grade_v2.evidence_ref.quote"}
+      }
+    },
+    "requirement": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["quote", "kind", "met", "evidence"],
+      "properties": {
+        "quote": {"type": "string", "minLength": 1},
+        "kind": {"enum": ["must_have", "screening_question", "nice_to_have"]},
+        "met": {"enum": ["yes", "partial", "no"]},
+        "evidence": {
+          "type": "array",
+          "items": {"type": "string"},
+          "description": "Candidate source locators; positive and partial entries require candidate source-span evidence."
+        }
+      }
+    }
+  }
+}

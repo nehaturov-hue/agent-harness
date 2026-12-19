@@ -1,0 +1,18 @@
+name: wiki-tools
+version: 3.1.0
+description: "Wiki search and version-bound document tools for jobseek grading workers, with inline research task creation for missing entities."
+author: "nehaturov-hue"
+dependencies:
+  - wiki-shared-schema  # provides wiki_slug (slug generation) + wiki_entity_schema (entity type schemas)
+provides_tools:
+  - read_wiki_skill
+  - read_wiki_company
+  - read_wiki_sector
+  - read_wiki_cert
+  - read_wiki_concept
+  - read_wiki_cao
+  - read_wiki_reference
+  - read_wiki_document
+  - list_sectors
+python_dependencies:
+  - pyyaml>=6

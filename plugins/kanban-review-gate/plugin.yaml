@@ -1,0 +1,5 @@
+name: kanban-review-gate
+version: 1.0.0
+description: "Refuses a developer run's kanban_complete on jobseek-review2 and names the review handoff; configuration is read from ~/.hermes/kanban/review-gate.json."
+author: host-audit
+kind: standalone

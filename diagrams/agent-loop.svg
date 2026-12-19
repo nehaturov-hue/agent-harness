@@ -1,0 +1,104 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 800" width="1200" height="800" role="img" aria-labelledby="title desc">
+  <title id="title">The governed multi-agent loop</title>
+  <desc id="desc">A card moves from the design lead to a developer in its own git worktree, through a review gate that cannot merge, to the operator's deploy queue; the queue stages a canary that either passes or triggers an automatic rollback, with a readback the next day. No-agent watchdogs and cost routing sit beside the loop, and the loop serves one pipeline: n8n sourcing, grading, wiki and packages.</desc>
+  <style>
+    .canvas { fill: #F8FAFC; }
+    .title { fill: #0F172A; }
+    .subtitle { fill: #334155; }
+    .node { fill: #1E40AF; }
+    .node-text { fill: #FFFFFF; }
+    .gate { fill: #9A3412; }
+    .gate-text { fill: #FFFFFF; }
+    .deploy { fill: #166534; }
+    .deploy-text { fill: #FFFFFF; }
+    .warn { fill: #991B1B; }
+    .warn-text { fill: #FFFFFF; }
+    .watchdog { fill: #374151; }
+    .watchdog-text { fill: #FFFFFF; }
+    .cost { fill: #6B21A8; }
+    .cost-text { fill: #FFFFFF; }
+    .pipeline { fill: #312E81; }
+    .pipeline-text { fill: #FFFFFF; }
+    .arrow { stroke: #475569; stroke-width: 2; fill: none; }
+    .arrowhead { fill: #475569; }
+  </style>
+
+  <rect class="canvas" x="0" y="0" width="1200" height="800"/>
+
+  <text class="title" x="60" y="54" font-family="system-ui, sans-serif" font-size="28" font-weight="700">One card through the governed loop</text>
+  <text class="subtitle" x="60" y="84" font-family="system-ui, sans-serif" font-size="16">agents build · a review gate · a canary deploy · watchdogs and cost routing around it</text>
+
+  <defs>
+    <marker id="arrowhead" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto">
+      <path class="arrowhead" d="M0,0 L10,4 L0,8 z"/>
+    </marker>
+  </defs>
+
+  <!-- the loop -->
+  <rect class="node" x="60" y="120" width="230" height="104" rx="10"/>
+  <text class="node-text" x="84" y="162" font-family="system-ui, sans-serif" font-size="20" font-weight="700">Design lead</text>
+  <text class="node-text" x="84" y="192" font-family="system-ui, sans-serif" font-size="15">writes the card</text>
+
+  <line class="arrow" x1="290" y1="172" x2="322" y2="172" marker-end="url(#arrowhead)"/>
+
+  <rect class="node" x="330" y="120" width="260" height="104" rx="10"/>
+  <text class="node-text" x="354" y="162" font-family="system-ui, sans-serif" font-size="20" font-weight="700">Developer</text>
+  <text class="node-text" x="354" y="192" font-family="system-ui, sans-serif" font-size="15">own git worktree</text>
+
+  <line class="arrow" x1="590" y1="172" x2="622" y2="172" marker-end="url(#arrowhead)"/>
+
+  <rect class="gate" x="630" y="120" width="240" height="104" rx="10"/>
+  <text class="gate-text" x="654" y="162" font-family="system-ui, sans-serif" font-size="20" font-weight="700">Review gate</text>
+  <text class="gate-text" x="654" y="192" font-family="system-ui, sans-serif" font-size="15">cannot merge</text>
+
+  <line class="arrow" x1="870" y1="172" x2="902" y2="172" marker-end="url(#arrowhead)"/>
+
+  <rect class="deploy" x="910" y="120" width="230" height="104" rx="10"/>
+  <text class="deploy-text" x="934" y="162" font-family="system-ui, sans-serif" font-size="20" font-weight="700">Operator deploy</text>
+  <text class="deploy-text" x="934" y="192" font-family="system-ui, sans-serif" font-size="15">an AI agent</text>
+
+  <!-- deploy column -->
+  <line class="arrow" x1="1025" y1="224" x2="1025" y2="252" marker-end="url(#arrowhead)"/>
+
+  <rect class="deploy" x="910" y="260" width="230" height="70" rx="10"/>
+  <text class="deploy-text" x="934" y="290" font-family="system-ui, sans-serif" font-size="17" font-weight="700">Deploy queue</text>
+  <text class="deploy-text" x="934" y="312" font-family="system-ui, sans-serif" font-size="14">hashed pre/post</text>
+
+  <line class="arrow" x1="1025" y1="330" x2="1025" y2="348" marker-end="url(#arrowhead)"/>
+
+  <rect class="deploy" x="910" y="356" width="230" height="70" rx="10"/>
+  <text class="deploy-text" x="934" y="386" font-family="system-ui, sans-serif" font-size="17" font-weight="700">Canary</text>
+  <text class="deploy-text" x="934" y="408" font-family="system-ui, sans-serif" font-size="14">health signals</text>
+
+  <line class="arrow" x1="1025" y1="426" x2="1025" y2="444" marker-end="url(#arrowhead)"/>
+
+  <rect class="warn" x="910" y="452" width="230" height="70" rx="10"/>
+  <text class="warn-text" x="934" y="482" font-family="system-ui, sans-serif" font-size="17" font-weight="700">Automatic rollback</text>
+  <text class="warn-text" x="934" y="504" font-family="system-ui, sans-serif" font-size="14">canary failed</text>
+
+  <line class="arrow" x1="1025" y1="522" x2="1025" y2="540" marker-end="url(#arrowhead)"/>
+
+  <rect class="deploy" x="910" y="548" width="230" height="62" rx="10"/>
+  <text class="deploy-text" x="934" y="576" font-family="system-ui, sans-serif" font-size="17" font-weight="700">Readback</text>
+  <text class="deploy-text" x="934" y="596" font-family="system-ui, sans-serif" font-size="14">next day</text>
+
+  <!-- watchdogs -->
+  <rect class="watchdog" x="60" y="260" width="380" height="180" rx="10"/>
+  <text class="watchdog-text" x="84" y="296" font-family="system-ui, sans-serif" font-size="19" font-weight="700">No-agent watchdogs</text>
+  <text class="watchdog-text" x="84" y="328" font-family="system-ui, sans-serif" font-size="15">silence · stalled queue</text>
+  <text class="watchdog-text" x="84" y="354" font-family="system-ui, sans-serif" font-size="15">slot pressure · quota</text>
+  <text class="watchdog-text" x="84" y="380" font-family="system-ui, sans-serif" font-size="15">armed but unverified deploy</text>
+  <text class="watchdog-text" x="84" y="412" font-family="system-ui, sans-serif" font-size="14">they wake a card, not a model</text>
+
+  <!-- cost routing -->
+  <rect class="cost" x="60" y="470" width="380" height="150" rx="10"/>
+  <text class="cost-text" x="84" y="506" font-family="system-ui, sans-serif" font-size="19" font-weight="700">Cost routing</text>
+  <text class="cost-text" x="84" y="538" font-family="system-ui, sans-serif" font-size="15">free tier: the production loop</text>
+  <text class="cost-text" x="84" y="564" font-family="system-ui, sans-serif" font-size="15">paid: design work,</text>
+  <text class="cost-text" x="84" y="590" font-family="system-ui, sans-serif" font-size="15">within weekly ceilings</text>
+
+  <!-- pipeline served -->
+  <rect class="pipeline" x="60" y="660" width="1080" height="100" rx="10"/>
+  <text class="pipeline-text" x="84" y="700" font-family="system-ui, sans-serif" font-size="19" font-weight="700">The pipeline it serves</text>
+  <text class="pipeline-text" x="84" y="730" font-family="system-ui, sans-serif" font-size="16">n8n sourcing → grading → wiki → packages</text>
+</svg>
